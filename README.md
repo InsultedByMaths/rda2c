@@ -10,22 +10,32 @@ This repository contains the three paper entrypoints used for the main empirical
 | Atari, GAE labels (vs PPO) | `rda2c_atari_gae.py` |
 | MuJoCo, twin-$Q$ labels (vs SAC) | `rda2c_mujoco_twinq.py` |
 
-The Atari entrypoint requires a CUDA GPU: torch.compile and CUDA graphs are always on. The MuJoCo entrypoints run on CPU or GPU.
+The Atari entrypoint requires a CUDA GPU: torch.compile and CUDA graphs are always on. The MuJoCo entrypoints run on CPU or GPU; the paper's MuJoCo runs used CPU only (no `--cuda`).
 
-Implementations follow the CleanRL single-file style and are adapted from [CleanRL](https://github.com/vwxyzjn/cleanrl). Hyperparameter defaults match the paper appendix tables.
+Implementations follow the CleanRL single-file style and are adapted from [CleanRL](https://github.com/vwxyzjn/cleanrl). Script defaults are the configuration of the paper's runs (checked against the logged run configs), including settings the appendix tables do not list.
 
 ## Install
 
+The paper's Atari and MuJoCo runs used two different software stacks, so there are two environments.
+Each file pins every package the scripts need, including indirect dependencies, to the exact versions behind the paper's numbers.
+
 ```bash
-conda create -n rda2c python=3.10 -y
-conda activate rda2c
-pip install -r requirements.txt
+# Atari (rda2c_atari_gae.py)
+conda env create -f environment-atari.yml
+conda activate rda2c-atari
+
+# MuJoCo (rda2c_mujoco_gae.py, rda2c_mujoco_twinq.py)
+conda env create -f environment-mujoco.yml
+conda activate rda2c-mujoco
 ```
+
+Without conda: `pip install -r requirements-atari.txt` or `pip install -r requirements-mujoco.txt` in a Python 3.10 environment.
 
 Notes:
 
 - MuJoCo scripts use **Gymnasium MuJoCo v5** (`gymnasium[mujoco]`).
-- The Atari script needs **CUDA**, **EnvPool**, classic `gym`, and `tensordict` (`torch.compile` + CUDA graphs are enabled).
+- The Atari script needs **CUDA**, **EnvPool**, classic `gym`, and `tensordict` (`torch.compile` + CUDA graphs are enabled). Its torch is a PyTorch nightly build (`2.7.0.dev20250310+cu124`), served from the PyTorch nightly index named in the files.
+- Newer `envpool`, `gym`, `torch`, or `mujoco` versions can change results.
 - Optional logging uses Weights & Biases (`--track` / `--no-track`).
 
 ## Quick start
@@ -36,7 +46,7 @@ Paper hyperparameters are the script defaults; override `env_id` / `seed` as nee
 ### 1) MuJoCo + GAE
 
 ```bash
-python rda2c_mujoco_gae.py --env-id HalfCheetah-v5 --seed 1 --cuda --no-track
+python rda2c_mujoco_gae.py --env-id HalfCheetah-v5 --seed 1 --no-track
 ```
 
 ### 2) Atari + GAE
@@ -50,7 +60,7 @@ python rda2c_atari_gae.py --env-id Breakout-v5 --seed 1 --cuda --no-track
 ### 3) MuJoCo + twin-$Q$
 
 ```bash
-python rda2c_mujoco_twinq.py --env-id HalfCheetah-v5 --seed 1 --cuda --no-track
+python rda2c_mujoco_twinq.py --env-id HalfCheetah-v5 --seed 1 --no-track
 ```
 
 ## Environments used in the paper

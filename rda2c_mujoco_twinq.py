@@ -83,9 +83,9 @@ class Args:
     """FIFO buffer size for RDA regression"""
     adv_clip: float = 10.0
     """clip normalized regression targets to [-adv_clip, adv_clip]"""
-    max_grad_norm: float = 20.0
+    max_grad_norm: float = 10.0
     """max gradient norm for clipping (actor only)"""
-    log_std_min: float = -5.0
+    log_std_min: float = -2.0
     """min value for log_std_base after tanh rescaling"""
     log_std_max: float = 0.5
     """max value for log_std_base after tanh rescaling"""
@@ -514,7 +514,7 @@ if __name__ == "__main__":
                         last_z_pred_std = z_pred.std(unbiased=False).item()
                         last_z_pred_min = z_pred.min().item()
                         last_z_pred_max = z_pred.max().item()
-                    z_loss = 0.5 * (z_pred - target).pow(2).mean()
+                    z_loss = F.mse_loss(z_pred, target)
                     actor_loss = z_loss
 
                     last_z_loss = z_loss.item()

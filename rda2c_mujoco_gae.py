@@ -45,7 +45,7 @@ class Args:
     gae_lambda: float = 0.8
     num_minibatches: int = 32
     update_epochs: int = 10
-    anneal_lr: bool = False  # learning rate annealing
+    anneal_lr: bool = True  # linear learning rate annealing (used in all paper runs)
     max_grad_norm: float = 3.0
 
     # RDA specific (reparameterized):
