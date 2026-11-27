@@ -153,10 +153,15 @@ class RecordEpisodeStatistics(gym.Wrapper):
         self.episode_lengths += 1
         self.returned_episode_returns[:] = self.episode_returns
         self.returned_episode_lengths[:] = self.episode_lengths
-        self.episode_returns *= 1 - infos["terminated"]
-        self.episode_lengths *= 1 - infos["terminated"]
+        # A game ends when it terminates (all lives lost) or when envpool truncates it at max_episode_steps.
+        # Resetting only on "terminated" carried a truncated game's score and length into the next game,
+        # so agents that survive to the time limit logged sums of several games.
+        ended = np.logical_or(infos["terminated"], infos.get("TimeLimit.truncated", False))
+        self.episode_returns *= 1 - ended
+        self.episode_lengths *= 1 - ended
         infos["r"] = self.returned_episode_returns
         infos["l"] = self.returned_episode_lengths
+        infos["ended"] = ended
         return observations, rewards, dones, infos
 
 
@@ -289,7 +294,7 @@ def rollout(obs, done, kappa, avg_returns, episode_stats):
 
         idx = next_done_t
         if idx.any():
-            idx = idx & torch.as_tensor(info["lives"] == 0, device=next_done_t.device, dtype=torch.bool)
+            idx = idx & torch.as_tensor(info["ended"], device=next_done_t.device, dtype=torch.bool)
             if idx.any():
                 r_cpu = torch.as_tensor(info["r"])
                 l_cpu = torch.as_tensor(info["l"])
